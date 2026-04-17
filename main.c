@@ -29,42 +29,5 @@ int main() {
   noecho();
   curs_set(0);
 
-  fun_anmation();
-}
-
-void fun_anmation() {
-
-  int color = 0;
-
-  for (int a = 0; a < LINES; a++) {
-    move(a, 0);
-
-    for (int i = 0; i < COLS / 2; i++) {
-      addstr(SQUARES[color]);
-      refresh();
-      usleep(1);
-    }
-    if (a % 2 == 0)
-      color = (color + 1) % 6;
-  }
-
-  for (int i = 0; i < 20; i += 1) {
-
-    move(14 + i, 20);
-    addstr(SQUARES[6]);
-    move(14 + i, 22);
-    addstr(SQUARES[6]);
-    usleep(50000);
-    refresh();
-  }
-
-  for (int i = 0; i < 28; i += 2) {
-
-    move(14, 8 + i);
-    addstr(SQUARES[6]);
-    move(15, 8 + i);
-    addstr(SQUARES[6]);
-    usleep(50000);
-    refresh();
-  }
+  addstr(SQUARES[0]);
 }
