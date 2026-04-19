@@ -53,13 +53,16 @@ void draw_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
   for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
     move(row, 0);
     for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
-      addch(frame[row][col] + '0');
+      if (frame[row][col] > 0) {
+        addch(frame[row][col] + '0');
+      } else {
+        addch(' ');
+      }
     }
   }
   refresh();
   usleep(500000);
 }
-
 bool can_move_down(Tetrimino *current) {
   int (*shape)[SHAPE_LENGTH] = current->shape[current->rotation];
 
