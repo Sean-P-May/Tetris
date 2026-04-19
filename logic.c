@@ -1,58 +1,53 @@
+#include "tetrimino.c"
 #include <curses.h>
 #include <locale.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <unistd.h>
 #define GAME_LOGIC_WIDTH 10
 #define GAME_LOGIC_HEIGHT 18
 
-#define SHAPE_LENGTH 4
-
-int logic_area_buffer[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
-
-typedef struct {
-  int x;
-  int y;
-} Position;
-
-typedef struct {
-  int shape[SHAPE_LENGTH][SHAPE_LENGTH];
-  Position position;
-
-} Tetrimino;
-
-Tetrimino OShape = {
-    .shape = {{0, 0, 0, 0}, {0, 2, 2, 0}, {0, 2, 2, 0}, {0, 0, 0, 0}},
-    .position = {.x = 0, .y = 0}};
-Tetrimino IShape = {
-    .shape = {{5, 0, 0, 0}, {5, 0, 0, 0}, {5, 0, 0, 0}, {5, 0, 0, 0}},
-    .position = {.x = 0, .y = 0}};
-
-Tetrimino LShape = {
-    .shape = {{0, 0, 0, 0}, {4, 0, 0, 0}, {4, 0, 0, 0}, {4, 4, 0, 0}},
-    .position = {.x = 0, .y = 0}};
-
-void rotate(Tetrimino *tetrimino) {
-  int temp;
-  int (*shape)[4] = tetrimino->shape;
-  for (int i = 0; i < SHAPE_LENGTH; i++) {
-
-    for (int j = SHAPE_LENGTH - 1; j > 0; j--) {
-      temp = shape[i][j];
-      shape[i][j] = shape[j][i];
-      shape[j][i] = temp;
-    }
-  }
-}
+int logic_area_state[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
+int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 
 void printShape(Tetrimino *tetrimino) {
-  int (*shape)[4] = tetrimino->shape;
+  int (*shape)[4][4] = tetrimino->shape;
   for (int i = 0; i < SHAPE_LENGTH; i++) {
     for (int j = 0; j < SHAPE_LENGTH; j++) {
-      printf("%d", shape[i][j]);
+      printf("%d", shape[tetrimino->rotation][i][j]);
     }
     printf("\n");
   }
 }
+
+void generate_frame(Tetrimino *current) {
+  // copy state to frame
+  for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
+    for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+      logic_area_frame[row][col] = logic_area_state[row][col];
+    }
+  }
+
+  int (*shape)[4] = current->shape[current->rotation];
+
+  for (int i = 0; i < SHAPE_LENGTH; i++) {
+    for (int j = 0; j < SHAPE_LENGTH; j++) {
+
+      if (shape[i][j] == 0)
+        continue;
+
+      int x = current->position.x + j;
+      int y = current->position.y + i;
+
+      // bounds check
+      if (x >= 0 && x < GAME_LOGIC_WIDTH && y >= 0 && y < GAME_LOGIC_HEIGHT) {
+
+        logic_area_frame[y][x] = shape[i][j];
+      }
+    }
+  }
+}
+
 void draw_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
 
   for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
@@ -62,30 +57,68 @@ void draw_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
     }
   }
   refresh();
+  usleep(500000);
 }
 
-// int main() {
-//
-//   setlocale(LC_ALL, "");
-//   initscr();
-//   noecho();
-//   curs_set(0);
-//
-//   logic_area_buffer[0][0] = 1;
-//   logic_area_buffer[0][1] = 1;
-//   logic_area_buffer[0][2] = 1;
-//   logic_area_buffer[0][3] = 1;
-//
-//   draw_frame(logic_area_buffer);
-//
-//   sleep(10);
-// }
+bool can_move_down(Tetrimino *current) {
+  int (*shape)[SHAPE_LENGTH] = current->shape[current->rotation];
+
+  for (int row = 0; row < SHAPE_LENGTH; row++) {
+    for (int col = 0; col < SHAPE_LENGTH; col++) {
+      if (shape[row][col] == 0) {
+        continue;
+      }
+
+      // If this block has another block from the same piece below it,
+      // it is not on the bottom edge, so skip it.
+      if (row + 1 < SHAPE_LENGTH && shape[row + 1][col] != 0) {
+        continue;
+      }
+
+      int board_y = current->position.y + row;
+      int board_x = current->position.x + col;
+
+      int next_y = board_y + 1;
+
+      // bottom of board
+      if (next_y >= GAME_LOGIC_HEIGHT) {
+        return false;
+      }
+
+      // collision with locked state
+      if (logic_area_state[next_y][board_x] != 0) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
 
 int main() {
+
+  setlocale(LC_ALL, "");
+  initscr();
+  noecho();
+  curs_set(0);
+  for (int j = 0; GAME_LOGIC_WIDTH > j; j++) {
+    logic_area_state[GAME_LOGIC_HEIGHT - 1][j] = 1;
+  }
+
   Tetrimino currentShape = LShape;
-  printShape(&currentShape);
-  rotate(&currentShape);
-  printShape(&currentShape);
-  rotate(&currentShape);
-  printShape(&currentShape);
+  int i = 0;
+  while (1) {
+    if (i == 5)
+      currentShape.rotation++;
+    generate_frame(&currentShape);
+    draw_frame(logic_area_frame);
+
+    if (!can_move_down(&currentShape))
+      break;
+
+    currentShape.position.y++;
+    i++;
+  }
+
+  sleep(1);
 }
