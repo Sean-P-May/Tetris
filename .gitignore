@@ -1,0 +1,15 @@
+# Ignore everything
+*
+
+# Allow directories
+!*/
+
+# Allow all .c files
+!*.c
+
+# But ignore this specific file again
+fun.c
+
+# Keep these too
+!*.md
+!.gitignore

@@ -98,6 +98,38 @@ bool can_move_down(Tetrimino *current) {
   return true;
 }
 
+bool can_rotate(Tetrimino *current) {
+  int (*next_rotation)[SHAPE_LENGTH] =
+      current->shape[(current->rotation + 1) % ROTATION];
+
+  int x = current->position.x;
+  int y = current->position.y;
+
+  for (int row = 0; row < SHAPE_LENGTH; row++) {
+    for (int col = 0; col < SHAPE_LENGTH; col++) {
+
+      if (next_rotation[row][col] == 0)
+        continue;
+
+      int board_x = x + col;
+      int board_y = y + row;
+
+      // bounds check
+      if (board_x < 0 || board_x >= GAME_LOGIC_WIDTH || board_y < 0 ||
+          board_y >= GAME_LOGIC_HEIGHT) {
+        return false;
+      }
+
+      // collision check
+      if (logic_area_state[board_y][board_x] > 0) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
 int main() {
 
   setlocale(LC_ALL, "");

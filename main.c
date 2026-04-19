@@ -9,25 +9,25 @@
 #define PLAY_AREA_HEIGHT GAME_LOGIC_HEIGHT
 
 const char *SQUARES[] = {
-    "🟥", // 0
-    "🟧", // 1
-    "🟨", // 2
-    "🟩", // 3
-    "🟦", // 4
-    "🟪", // 5
-    "⬛", // 6 (empty maybe)
-    "⬜"  // 7
+    "  ", // 0
+    "🟥", // 1
+    "🟧", // 2
+    "🟨", // 3
+    "🟩", // 4
+    "🟦", // 5
+    "🟪", // 6
+    "⬛", // 7
+    "⬜"  // 8
 };
 
 int play_area_buffer[PLAY_AREA_HEIGHT][GAME_LOGIC_WIDTH];
 int logic_area_buffer[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 void fun_anmation();
+
 int main() {
   setlocale(LC_ALL, "");
 
   initscr();
   noecho();
   curs_set(0);
-
-  addstr(SQUARES[0]);
 }
