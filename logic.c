@@ -6,9 +6,24 @@
 #include <unistd.h>
 #define GAME_LOGIC_WIDTH 10
 #define GAME_LOGIC_HEIGHT 18
-
+#define PLAY_AREA_WIDTH                                                        \
+  GAME_LOGIC_WIDTH * 2 // *2 because emjois take up two spaces
+#define PLAY_AREA_HEIGHT GAME_LOGIC_HEIGHT
 int logic_area_state[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
+
+const char *SQUARES[] = {
+    "  ", // 0
+    "🟥", // 1
+    "🟧", // 2
+    "🟨", // 3
+    "🟩", // 4
+    "🟦", // 5
+    "🟪", // 6
+    "🟫", // 7
+    "⬛", // 8
+    "⬜"  // 9
+};
 
 void printShape(Tetrimino *tetrimino) {
   int (*shape)[4][4] = tetrimino->shape;
@@ -46,6 +61,22 @@ void generate_frame(Tetrimino *current) {
       }
     }
   }
+}
+
+void draw_pretty_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
+
+  for (int row = 0; row < PLAY_AREA_HEIGHT; row++) {
+    move(row, 0);
+    for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+      if (frame[row][col] > 0) {
+        addstr(SQUARES[frame[row][col]]);
+      } else {
+        addstr("  ");
+      }
+    }
+  }
+  refresh();
+  usleep(200000);
 }
 
 void draw_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
@@ -130,23 +161,63 @@ bool can_rotate(Tetrimino *current) {
   return true;
 }
 
-int main() {
-
-  setlocale(LC_ALL, "");
-  initscr();
-  noecho();
-  curs_set(0);
-  for (int j = 0; GAME_LOGIC_WIDTH > j; j++) {
-    logic_area_state[GAME_LOGIC_HEIGHT - 1][j] = 1;
+void copy_frame_to_state() {
+  for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
+    for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+      logic_area_state[row][col] = logic_area_frame[row][col];
+    }
   }
+}
 
-  Tetrimino currentShape = LShape;
+int debug_main() {
+
+  Tetrimino currentShape = SShape;
   int i = 0;
   while (1) {
     if (i == 5)
       currentShape.rotation++;
     generate_frame(&currentShape);
-    draw_frame(logic_area_frame);
+    draw_pretty_frame(logic_area_frame);
+
+    if (!can_move_down(&currentShape))
+      break;
+
+    currentShape.position.y++;
+    i++;
+  }
+
+  copy_frame_to_state();
+
+  currentShape = TShape;
+  currentShape.position.x += 1;
+  i = 0;
+  while (1) {
+    if (i == 5)
+      currentShape.rotation++;
+    generate_frame(&currentShape);
+    draw_pretty_frame(logic_area_frame);
+
+    if (!can_move_down(&currentShape))
+      break;
+
+    currentShape.position.y++;
+    i++;
+  }
+
+  copy_frame_to_state();
+
+  currentShape = LShape;
+  currentShape.position.x += 1;
+  i = 0;
+  while (1) {
+    if (i == 2)
+      currentShape.rotation++;
+
+    if (i == 5)
+      currentShape.rotation++;
+
+    generate_frame(&currentShape);
+    draw_pretty_frame(logic_area_frame);
 
     if (!can_move_down(&currentShape))
       break;

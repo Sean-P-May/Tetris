@@ -8,19 +8,33 @@
 typedef struct {
   int score;
   char name[100];
+  time_t timestamp;
 
-} HighScoreEntry; // get_high_scores() {}
+} HighScoreEntry; // get_hig
 
-int add_high_scores(HighScoreEntry *high_score_entry) {
-  char buffer[250];
+HighScoreEntry high_scores[25];
+
+void get_high_scroes() {
+  char buffer[256];
+  int fd = open(HIGH_SCORE_PATH, O_RDONLY | O_CREAT);
+  int bytes_read;
+
+  while (read(fd, buffer, 256) > 0) {
+    printf("%s", buffer);
+  }
+}
+
+int record_high_score(HighScoreEntry *high_score_entry) {
+  char buffer[256];
 
   int fd = open(HIGH_SCORE_PATH, O_WRONLY | O_APPEND | O_CREAT, 0644);
   if (fd == -1) {
     perror("Unable to add high score");
     return -1;
   }
-  int len = snprintf(buffer, sizeof(buffer), "%s %d %s", high_score_entry->name,
-                     high_score_entry->score, ctime(&(time_t){time(NULL)}));
+  int len =
+      snprintf(buffer, sizeof(buffer), "%s | %d | %ld\n",
+               high_score_entry->name, high_score_entry->score, high_score_entry->timestamp;
 
   if (len < 0) {
     perror("snprintf failed");
@@ -39,9 +53,11 @@ int add_high_scores(HighScoreEntry *high_score_entry) {
 }
 
 int main() {
-  char *name = "Sean May";
-  int points = 2355423;
+  //  HighScoreEntry e1 = {.name = "Billy SadeBoi", .score = 92345};
+  //  HighScoreEntry e2 = {.name = "Grundle Guzzler", .score = 12345};
+  //  HighScoreEntry e3 = {.name = "Scene Mae", .score = 52345};
 
-  HighScoreEntry entry = {.score = points, .name = "Billy Bob"};
-  add_high_scores(&entry);
+  //  record_high_score(&e1);
+  //  record_high_score(&e2);
+  //  record_high_score(&e3);
 }

@@ -8,7 +8,7 @@
 #define S_ID 4
 #define T_ID 5
 #define J_ID 6
-#define L_ID 8
+#define L_ID 9
 
 // const char *SQUARES[] = {
 //     "  ", // 0
@@ -18,8 +18,9 @@
 //     "🟩", // 4
 //     "🟦", // 5
 //     "🟪", // 6
-//     "⬛", // 7
-//     "⬜"  // 8
+//     "🟫"  // 7
+//     "⬛", // 8 
+//     "⬜"  // 9
 // };
 
 typedef struct {
