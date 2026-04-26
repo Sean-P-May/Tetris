@@ -6,9 +6,26 @@
 #include <unistd.h>
 #define GAME_LOGIC_WIDTH 10
 #define GAME_LOGIC_HEIGHT 18
-
+#define PLAY_AREA_WIDTH                                                        \
+  GAME_LOGIC_WIDTH * 2 // *2 because emjois take up two spaces
+#define PLAY_AREA_HEIGHT GAME_LOGIC_HEIGHT
 int logic_area_state[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
+
+enum Direction { LEFT, RIGHT, DOWN };
+
+const char *SQUARES[] = {
+    "  ", // 0
+    "🟥", // 1
+    "🟧", // 2
+    "🟨", // 3
+    "🟩", // 4
+    "🟦", // 5
+    "🟪", // 6
+    "🟫", // 7
+    "⬛", // 8
+    "⬜"  // 9
+};
 
 void printShape(Tetrimino *tetrimino) {
   int (*shape)[4][4] = tetrimino->shape;
@@ -46,6 +63,22 @@ void generate_frame(Tetrimino *current) {
       }
     }
   }
+}
+
+void draw_pretty_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
+
+  for (int row = 0; row < PLAY_AREA_HEIGHT; row++) {
+    move(row, 0);
+    for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+      if (frame[row][col] > 0) {
+        addstr(SQUARES[frame[row][col]]);
+      } else {
+        addstr("  ");
+      }
+    }
+  }
+  refresh();
+  usleep(200000);
 }
 
 void draw_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
@@ -98,6 +131,49 @@ bool can_move_down(Tetrimino *current) {
   return true;
 }
 
+bool can_move(Tetrimino *current, enum Direction direction) {
+  int x = current->position.x;
+  int y = current->position.y;
+
+  switch (direction) {
+  case LEFT:
+    x--;
+    break;
+  case RIGHT:
+    x++;
+    break;
+  case DOWN:
+    y++;
+    break;
+  }
+
+  int (*shape)[SHAPE_LENGTH] = current->shape[current->rotation];
+
+  for (int row = 0; row < SHAPE_LENGTH; row++) {
+    for (int col = 0; col < SHAPE_LENGTH; col++) {
+
+      // ignore empty parts of the 4x4 shape
+      if (shape[row][col] == 0) {
+        continue;
+      }
+
+      int board_x = x + col;
+      int board_y = y + row;
+
+      // check bounds of the board array
+      if (board_x < 0 || board_x >= GAME_LOGIC_WIDTH || board_y < 0 ||
+          board_y >= GAME_LOGIC_HEIGHT) {
+        return false;
+      }
+
+      if (logic_area_state[board_y][board_x] > 0) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
 bool can_rotate(Tetrimino *current) {
   int (*next_rotation)[SHAPE_LENGTH] =
       current->shape[(current->rotation + 1) % ROTATION];
@@ -130,23 +206,63 @@ bool can_rotate(Tetrimino *current) {
   return true;
 }
 
-int main() {
-
-  setlocale(LC_ALL, "");
-  initscr();
-  noecho();
-  curs_set(0);
-  for (int j = 0; GAME_LOGIC_WIDTH > j; j++) {
-    logic_area_state[GAME_LOGIC_HEIGHT - 1][j] = 1;
+void copy_frame_to_state() {
+  for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
+    for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+      logic_area_state[row][col] = logic_area_frame[row][col];
+    }
   }
+}
 
-  Tetrimino currentShape = LShape;
+int debug_main() {
+
+  Tetrimino currentShape = SShape;
   int i = 0;
   while (1) {
     if (i == 5)
       currentShape.rotation++;
     generate_frame(&currentShape);
-    draw_frame(logic_area_frame);
+    draw_pretty_frame(logic_area_frame);
+
+    if (!can_move_down(&currentShape))
+      break;
+
+    currentShape.position.y++;
+    i++;
+  }
+
+  copy_frame_to_state();
+
+  currentShape = TShape;
+  currentShape.position.x += 1;
+  i = 0;
+  while (1) {
+    if (i == 5)
+      currentShape.rotation++;
+    generate_frame(&currentShape);
+    draw_pretty_frame(logic_area_frame);
+
+    if (!can_move_down(&currentShape))
+      break;
+
+    currentShape.position.y++;
+    i++;
+  }
+
+  copy_frame_to_state();
+
+  currentShape = LShape;
+  currentShape.position.x += 1;
+  i = 0;
+  while (1) {
+    if (i == 2)
+      currentShape.rotation++;
+
+    if (i == 5)
+      currentShape.rotation++;
+
+    generate_frame(&currentShape);
+    draw_pretty_frame(logic_area_frame);
 
     if (!can_move_down(&currentShape))
       break;
