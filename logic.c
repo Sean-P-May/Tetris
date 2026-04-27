@@ -16,6 +16,8 @@ const int secInms = 1000;
 int logic_area_state[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 
+int score;
+
 enum Direction { LEFT, RIGHT, DOWN };
 
 const char *SQUARES[] = {
@@ -86,6 +88,12 @@ void draw_pretty_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
       }
     }
   }
+  //temp solution to test score, TODO: update to prettier later ?
+  move(0,2*GAME_LOGIC_WIDTH+1);
+  char score_str[10] = "score: 00";
+  sprintf(score_str, "score: %2d", score);
+  addstr(score_str);
+
   refresh();
 }
 
@@ -314,8 +322,10 @@ void game_logic_loop() {
         currentShape.position.y++;
       }
     }
+
     generate_frame(&currentShape);
     copy_frame_to_state();
+    score += clear_lines(); // score = number of lines cleared
   }
 }
 
