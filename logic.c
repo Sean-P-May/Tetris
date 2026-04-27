@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #define GAME_LOGIC_WIDTH 10
-#define GAME_LOGIC_HEIGHT 18
+#define GAME_LOGIC_HEIGHT 25
 #define PLAY_AREA_WIDTH                                                        \
   GAME_LOGIC_WIDTH * 2 // *2 because emjois take up two spaces
 #define PLAY_AREA_HEIGHT GAME_LOGIC_HEIGHT
