@@ -20,5 +20,7 @@ int main() {
   initscr();
   noecho();
   curs_set(0);
-  debug_main();
+  keypad(stdscr, TRUE);
+  nodelay(stdscr, TRUE);
+  game_logic_loop();
 }

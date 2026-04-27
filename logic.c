@@ -1,13 +1,18 @@
 #include "tetrimino_bag.c"
+#include <bits/time.h>
 #include <curses.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <time.h>
 #include <unistd.h>
 #define GAME_LOGIC_WIDTH 10
 #define GAME_LOGIC_HEIGHT 25
 #define PLAY_AREA_WIDTH                                                        \
   GAME_LOGIC_WIDTH * 2 // *2 because emjois take up two spaces
 #define PLAY_AREA_HEIGHT GAME_LOGIC_HEIGHT
+
+const int secInms = 1000;
 int logic_area_state[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 
@@ -25,6 +30,11 @@ const char *SQUARES[] = {
     "⬛", // 8
     "⬜"  // 9
 };
+
+int level = 1;
+int speed = 2500; // milliseconds
+
+int gravity_speed = 1; // seconds
 
 void printShape(Tetrimino *tetrimino) {
   int (*shape)[4][4] = tetrimino->shape;
@@ -77,7 +87,6 @@ void draw_pretty_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
     }
   }
   refresh();
-  usleep(200000);
 }
 
 void draw_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
@@ -112,6 +121,10 @@ bool can_move_down(Tetrimino *current) {
 
       int board_y = current->position.y + row;
       int board_x = current->position.x + col;
+
+      if (board_x < 0 || board_x >= GAME_LOGIC_WIDTH) {
+        return false;
+      }
 
       int next_y = board_y + 1;
 
@@ -243,6 +256,66 @@ void copy_frame_to_state() {
     for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
       logic_area_state[row][col] = logic_area_frame[row][col];
     }
+  }
+}
+
+uint64_t get_time() {
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+void input_switch(Tetrimino *currentShape) {
+  int input = getch();
+
+  switch (input) {
+  case KEY_UP:
+  case 'w':
+    if (can_rotate(currentShape)) {
+      currentShape->rotation = (currentShape->rotation + 1) % ROTATION;
+    }
+    break;
+
+  case KEY_LEFT:
+  case 'a':
+    if (can_move(currentShape, LEFT)) {
+      currentShape->position.x--;
+    }
+    break;
+
+  case KEY_RIGHT:
+  case 'd':
+    if (can_move(currentShape, RIGHT)) {
+      currentShape->position.x++;
+    }
+    break;
+
+  case KEY_DOWN:
+  case 's':
+    if (can_move_down(currentShape)) {
+      currentShape->position.y++;
+    }
+    break;
+  }
+}
+void game_logic_loop() {
+  while (1) {
+    Tetrimino currentShape = next_piece();
+    while (can_move_down(&currentShape)) {
+
+      uint64_t time = get_time();
+      while (get_time() < time + secInms) {
+        input_switch(&currentShape);
+        // flushinp();
+        generate_frame(&currentShape);
+        draw_pretty_frame(logic_area_frame);
+      }
+      if (can_move_down(&currentShape)) {
+        currentShape.position.y++;
+      }
+    }
+    generate_frame(&currentShape);
+    copy_frame_to_state();
   }
 }
 
