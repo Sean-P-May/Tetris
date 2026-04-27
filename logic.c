@@ -77,7 +77,6 @@ void draw_pretty_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
     }
   }
   refresh();
-  usleep(200000);
 }
 
 void draw_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
@@ -112,6 +111,10 @@ bool can_move_down(Tetrimino *current) {
 
       int board_y = current->position.y + row;
       int board_x = current->position.x + col;
+
+      if (board_x < 0 || board_x >= GAME_LOGIC_WIDTH) {
+        return false;
+      }
 
       int next_y = board_y + 1;
 
@@ -210,6 +213,54 @@ void copy_frame_to_state() {
     for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
       logic_area_state[row][col] = logic_area_frame[row][col];
     }
+  }
+}
+
+void game_logic_loop() {
+  while (1) {
+    Tetrimino currentShape = next_piece();
+    while (can_move_down(&currentShape)) {
+      int input = getch();
+
+      switch (input) {
+      case KEY_UP:
+      case 'w':
+        if (can_rotate(&currentShape)) {
+          currentShape.rotation = (currentShape.rotation + 1) % ROTATION;
+        }
+        break;
+
+      case KEY_LEFT:
+      case 'a':
+        if (can_move(&currentShape, LEFT)) {
+          currentShape.position.x--;
+        }
+        break;
+
+      case KEY_RIGHT:
+      case 'd':
+        if (can_move(&currentShape, RIGHT)) {
+          currentShape.position.x++;
+        }
+        break;
+
+      case KEY_DOWN:
+      case 's':
+        if (can_move_down(&currentShape)) {
+          currentShape.position.y++;
+        }
+        break;
+      }
+      if (can_move_down(&currentShape)) {
+        currentShape.position.y++;
+      }
+      flushinp();
+
+      generate_frame(&currentShape);
+      draw_pretty_frame(logic_area_frame);
+      usleep(200000);
+    }
+    copy_frame_to_state();
   }
 }
 
