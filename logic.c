@@ -1,6 +1,5 @@
-#include "tetrimino.c"
+#include "tetrimino_bag.c"
 #include <curses.h>
-#include <locale.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -216,7 +215,7 @@ void copy_frame_to_state() {
 
 int debug_main() {
 
-  Tetrimino currentShape = SShape;
+  Tetrimino currentShape = next_piece();
   int i = 0;
   while (1) {
     if (i == 5)
@@ -233,7 +232,7 @@ int debug_main() {
 
   copy_frame_to_state();
 
-  currentShape = TShape;
+  currentShape = next_piece();
   currentShape.position.x += 1;
   i = 0;
   while (1) {
@@ -251,7 +250,7 @@ int debug_main() {
 
   copy_frame_to_state();
 
-  currentShape = LShape;
+  currentShape = next_piece();
   currentShape.position.x += 1;
   i = 0;
   while (1) {
