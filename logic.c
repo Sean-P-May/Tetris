@@ -205,6 +205,39 @@ bool can_rotate(Tetrimino *current) {
   return true;
 }
 
+int clear_lines() {
+  int lines = 0; // total # of lines, 0 to 4
+  for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
+    bool complete = true; // boolean to check if each row is filled, assumed true until proven false
+    for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+      if (logic_area_state[row][col] == 0)
+      {
+        complete = false;
+        break; // if one spot is empty we don't care about the rest
+      }
+    }
+    if (complete) // if row is full (to be cleared)
+    {
+      // move everything above the row down by one, TODO: play animation (?)
+      for (int i = row; i >= 0; i--) // reversed so above rows aren't already overwritten
+      {
+        for (int col = 0; col < GAME_LOGIC_WIDTH; col++)
+        {
+          if (i == 0)
+          {
+            logic_area_state[i][col] = 0; // empty for top row
+          } else {
+            logic_area_state[i][col] = logic_area_state[i-1][col]; // contents of the row above
+          }
+        }
+      }
+      row--; // since rows moved down, the loop would skip a row
+      lines++;
+    }
+  }
+  return lines; // return how many lines cleared
+}
+
 void copy_frame_to_state() {
   for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
     for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
@@ -269,6 +302,7 @@ int debug_main() {
     currentShape.position.y++;
     i++;
   }
-
+  clear_lines();
+  endwin(); // reset terminal (for ease of use)
   sleep(1);
 }
