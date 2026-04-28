@@ -325,9 +325,9 @@ void input_switch(Tetrimino *currentShape) {
 }
 void game_logic_loop() {
   while (1) {
+    bool delay = false; // 1 more opportunity to move piece before it lands, to make things like t-spins possible
     Tetrimino currentShape = next_piece();
-    while (can_move_down(&currentShape)) {
-
+    while (can_move_down(&currentShape) || !delay) {
       uint64_t time = get_time();
       while (get_time() < time + secInms) {
         input_switch(&currentShape);
@@ -337,6 +337,8 @@ void game_logic_loop() {
       }
       if (can_move_down(&currentShape)) {
         currentShape.position.y++;
+      } else {
+        delay = true;
       }
     }
 
