@@ -275,23 +275,42 @@ void copy_frame_to_state() {
   }
 }
 
-void pause_game()
-{
+void show_message(char* message) {
   move(GAME_LOGIC_HEIGHT/2, 0);
-  addstr("PAUSED ");
+  addstr("                    ");
+  refresh();
+  move(GAME_LOGIC_HEIGHT/2, 0);
+  addstr(message);
+  refresh();
+}
+
+void pause_game() {
+  show_message("PAUSED");
   while (getch() != 'p') {
     ;
   }
-  move(GAME_LOGIC_HEIGHT/2, 0);
-  addstr("      ");
-  refresh();
+  char msg[2] = {0};
   for (int i = 3; i > 0; i--) {
-    move(GAME_LOGIC_HEIGHT/2, 0);
-    addch(i + '0');
-    refresh();
+    msg[0] = i+'0';
+    show_message(msg);
     sleep(gravity_speed);
   }
   return;
+}
+
+int check_win_lose() {
+  if (score >= 20)
+  {
+    return 1;
+  }
+  for (int col = 0; col < GAME_LOGIC_WIDTH; col++)
+  {
+    if (logic_area_state[0][col] != 0)
+    {
+      return -1;
+    }
+  }
+  return 0;
 }
 
 uint64_t get_time() {
@@ -345,7 +364,8 @@ void input_switch(Tetrimino *currentShape) {
   }
 }
 void game_logic_loop() {
-  while (1) {
+  int active = 1;
+  while (active) {
     bool delay = false; // 1 more opportunity to move piece before it lands, to make things like t-spins possible
     Tetrimino currentShape = next_piece();
     while (can_move_down(&currentShape) || !delay) {
@@ -366,7 +386,21 @@ void game_logic_loop() {
     generate_frame(&currentShape);
     copy_frame_to_state();
     score += clear_lines(); // score = number of lines cleared
+    int w_or_l = check_win_lose();
+    switch(w_or_l) {
+    case 1:
+      show_message("YOU WIN!");
+      active = 0;
+      break;
+    case -1:
+      show_message("YOU LOSE!");
+      active = 0;
+      break;
+    }
   }
+
+  sleep(3);
+  endwin();
 }
 
 int debug_main() {
