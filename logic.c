@@ -20,6 +20,8 @@ int score;
 
 enum Direction { LEFT, RIGHT, DOWN };
 
+enum Rotation {CW, CCW};
+
 const char *SQUARES[] = {
     "  ", // 0
     "🟥", // 1
@@ -194,9 +196,16 @@ bool can_move(Tetrimino *current, enum Direction direction) {
 
   return true;
 }
-bool can_rotate(Tetrimino *current) {
-  int (*next_rotation)[SHAPE_LENGTH] =
-      current->shape[(current->rotation + 1) % ROTATION];
+bool can_rotate(Tetrimino *current, enum Rotation direction) {
+  int (*next_rotation)[SHAPE_LENGTH];
+  switch (direction) {
+  case CW:
+    next_rotation = current->shape[(current->rotation + 1) % ROTATION];
+    break;
+  case CCW:
+    next_rotation = current->shape[(current->rotation + 3) % ROTATION]; // +3 so it doesnt go negative
+    break;
+  }
 
   int x = current->position.x;
   int y = current->position.y;
@@ -296,11 +305,19 @@ void input_switch(Tetrimino *currentShape) {
 
   switch (input) {
   case KEY_UP:
+  case 'e':
   case 'w':
-    if (can_rotate(currentShape)) {
+    if (can_rotate(currentShape, CW)) {
       currentShape->rotation = (currentShape->rotation + 1) % ROTATION;
     }
     break;
+
+  case 'q':
+    if (can_rotate(currentShape, CCW)) {
+      currentShape->rotation = (currentShape->rotation + 3) % ROTATION;
+    }
+    break;
+
 
   case KEY_LEFT:
   case 'a':
@@ -329,9 +346,9 @@ void input_switch(Tetrimino *currentShape) {
 }
 void game_logic_loop() {
   while (1) {
+    bool delay = false; // 1 more opportunity to move piece before it lands, to make things like t-spins possible
     Tetrimino currentShape = next_piece();
-    while (can_move_down(&currentShape)) {
-
+    while (can_move_down(&currentShape) || !delay) {
       uint64_t time = get_time();
       while (get_time() < time + secInms) {
         input_switch(&currentShape);
@@ -341,6 +358,8 @@ void game_logic_loop() {
       }
       if (can_move_down(&currentShape)) {
         currentShape.position.y++;
+      } else {
+        delay = true;
       }
     }
 
