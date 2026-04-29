@@ -244,8 +244,7 @@ int clear_lines() {
       {
         for (int col = 0; col < GAME_LOGIC_WIDTH; col++)
         {
-          if (i == 0)
-          {
+          if (i == 0) {
             logic_area_state[i][col] = 0; // empty for top row
           } else {
             logic_area_state[i][col] = logic_area_state[i-1][col]; // contents of the row above
@@ -265,6 +264,25 @@ void copy_frame_to_state() {
       logic_area_state[row][col] = logic_area_frame[row][col];
     }
   }
+}
+
+void pause_game()
+{
+  move(GAME_LOGIC_HEIGHT/2, 0);
+  addstr("PAUSED ");
+  while (getch() != 'p') {
+    ;
+  }
+  move(GAME_LOGIC_HEIGHT/2, 0);
+  addstr("      ");
+  refresh();
+  for (int i = 3; i > 0; i--) {
+    move(GAME_LOGIC_HEIGHT/2, 0);
+    addch(i + '0');
+    refresh();
+    sleep(gravity_speed);
+  }
+  return;
 }
 
 uint64_t get_time() {
@@ -303,6 +321,9 @@ void input_switch(Tetrimino *currentShape) {
     if (can_move_down(currentShape)) {
       currentShape->position.y++;
     }
+    break;
+  case 'p':
+    pause_game();
     break;
   }
 }
