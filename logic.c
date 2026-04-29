@@ -261,7 +261,7 @@ void rotate(Tetrimino *current, enum Rotation direction) {
       }
       return;
     }
-    // check if it could be rotated if it was x-2 (2 left)
+    // check if it could be rotated if it was x-2 (2 left) (special case for I-block)
     else if (can_move(current, LEFT)) {
       current->position.x--;
       if (can_rotate(current, direction)) {
@@ -296,23 +296,6 @@ void rotate(Tetrimino *current, enum Rotation direction) {
         break;
       }
       return;
-    }
-    // check if it could be rotated if it was x+2 (2 right)
-    else if (can_move(current, RIGHT)) {
-      current->position.x++;
-      if (can_rotate(current, direction)) {
-        switch (direction) {
-        case CW:
-          current->rotation = (current->rotation + 1) % ROTATION;
-          break;
-        case CCW:
-          current->rotation = (current->rotation + ROTATION - 1) % ROTATION;
-          break;
-        }
-        return;
-      } else { // move back to old x
-        current->position.x -= 2;
-      }
     } else { // move back to old x
       current->position.x--;
     }
