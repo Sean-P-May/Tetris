@@ -10,6 +10,10 @@
 #define PLAY_AREA_WIDTH                                                        \
   GAME_LOGIC_WIDTH * 2 // *2 because emjois take up two spaces
 #define PLAY_AREA_HEIGHT GAME_LOGIC_HEIGHT
+#define SIDE_BAR 14
+#define SIDEBAR_GAP
+#define MIN_HEIGHT PLAY_AREA_HEIGHT + 6
+#define MIN_WIDTH PLAY_AREA_WIDTH + SIDEBAR_GAP + SIDEBAR
 
 const char *SQUARES[][10] = {{
                                  // Theme 0 - Squares
@@ -25,19 +29,19 @@ const char *SQUARES[][10] = {{
                                  "⬜"  // 9
                              },
 
-                             // {
-                             //     // Theme 1 - Hearts
-                             //     "  ", // 0
-                             //     "❤️",  // 1
-                             //     "🧡", // 2
-                             //     "💛", // 3
-                             //     "💚", // 4
-                             //     "💙", // 5
-                             //     "💜", // 6
-                             //     "🤎", // 7
-                             //     "🖤", // 8
-                             //     "🤍"  // 9
-                             // },
+                             {
+                                 // Theme 1 - Hearts
+                                 "  ", // 0
+                                 "🩷", // 1
+                                 "🧡", // 2
+                                 "💛", // 3
+                                 "💚", // 4
+                                 "💙", // 5
+                                 "💜", // 6
+                                 "🤎", // 7
+                                 "🖤", // 8
+                                 "🤍"  // 9
+                             },
 
                              {
                                  // Theme 2 - Food
@@ -46,11 +50,11 @@ const char *SQUARES[][10] = {{
                                  "🍊", // 2
                                  "🍋", // 3
                                  "🥝", // 4
-                                 "🫐", // 5
+                                 "🍆", // 5
                                  "🍇", // 6
                                  "🍫", // 7
-                                 "🍔", // 8
-                                 "🍚"  // 9
+                                 "🍑", // 8
+                                 "🍕"  // 9
 
                              },
                              {
@@ -74,12 +78,14 @@ typedef struct {
   int width;
   int hpadding;
   int wpadding;
-} terminal_space_info;
+} Terminal_Space_Info;
 
-terminal_space_info get_terminal_space_info(int game_width, int game_height) {
-  terminal_space_info info;
+Terminal_Space_Info get_terminal_space_info(int game_width, int game_height) {
+  Terminal_Space_Info info;
 
   getmaxyx(stdscr, info.height, info.width);
+  if (info.height > GAME_LOGIC_HEIGHT && info.width >) {
+  }
 
   info.wpadding = (info.width - game_width) / 2;
   info.hpadding = (info.height - game_height) / 2;
@@ -92,8 +98,12 @@ terminal_space_info get_terminal_space_info(int game_width, int game_height) {
   return info;
 }
 
-void draw_game_area_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH],
-                          int start_y, int start_x) {
+Terminal_Space_Info terminal_space_info =
+    get_terminal_space_info(int game_width, int game_height)
+
+        void
+        draw_game_area_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH],
+                             int start_y, int start_x) {
   for (int row = 0; row < PLAY_AREA_HEIGHT; row++) {
     move(start_y + row, start_x);
 
@@ -149,7 +159,7 @@ void update_game_area(int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH],
   draw_game_area_frame(logic_area_frame, start_y, start_x);
 }
 
-void draw_border(int start_x, int start_y) {
+void draw_border(int start_y, int start_x) {
   const char *border = "◾️";
 
   // top
@@ -174,11 +184,38 @@ void draw_border(int start_x, int start_y) {
   }
 }
 
-void draw_next_preview(Tetrimino *next, int start_y, int start_x) {
-  int (*shape)[4] = next->shape[next->rotation];
+void draw_next_piece_border(int start_y, int start_x) {
+  const char *border = "◾️";
+  const int BOX_WIDTH = 12; // must match your doubled tiles
+  const int BOX_HEIGHT = 6;
+
+  // top
+  for (int col = 0; col < BOX_WIDTH; col += 2) {
+    move(start_y, start_x + col);
+    addstr(border);
+  }
+
+  // sides
+  for (int row = 1; row < BOX_HEIGHT; row++) {
+    move(start_y + row, start_x);
+    addstr(border);
+
+    move(start_y + row, start_x + BOX_WIDTH);
+    addstr(border);
+  }
+
+  // bottom
+  for (int col = 0; col <= BOX_WIDTH; col += 2) {
+    move(start_y + BOX_HEIGHT, start_x + col);
+    addstr(border);
+  }
+}
+
+void draw_next_preview(int start_y, int start_x) {
+  Tetrimino next = preview_next_piece();
+  int (*shape)[4] = next.shape[next.rotation];
 
   move(start_y, start_x);
-  addstr("Next:");
 
   for (int row = 0; row < SHAPE_LENGTH; row++) {
     move(start_y + row + 1, start_x);
@@ -195,7 +232,9 @@ void draw_next_preview(Tetrimino *next, int start_y, int start_x) {
   }
 }
 
-void draw_bottom_bar(int start_y, int width) {
+void draw_bottom_bar() {
+  int start_y = LINES - 1;
+  int width = COLS;
   int custom_bg = 10; // pick unused color index
   init_color(custom_bg, 102, 114, 137);
   init_pair(1, COLOR_WHITE, custom_bg);
@@ -217,77 +256,16 @@ void draw_bottom_bar(int start_y, int width) {
   attroff(COLOR_PAIR(1));
 }
 
-int main() {
-  setlocale(LC_ALL, "");
+void draw_statess_ui(int game_y, int game_x) {
+  const int SIDEBAR_GAP = 6;
 
-  initscr();
-  noecho();
-  cbreak();
-  curs_set(0);
-  keypad(stdscr, TRUE);
-  nodelay(stdscr, TRUE);
+  int sidebar_x = game_x + (GAME_LOGIC_WIDTH * 2) + SIDEBAR_GAP;
+  int sidebar_y = game_y - 1;
 
   start_color();
-  init_pair(1, COLOR_BLACK, (short)0x22);
 
-  clear();
+  draw_bottom_bar();
+  draw_border(game_y - 1, game_x - 2);
 
-  terminal_space_info space =
-      get_terminal_space_info(GAME_LOGIC_WIDTH * 2, GAME_LOGIC_HEIGHT);
-
-  int game_y = space.hpadding;
-  int game_x = space.wpadding / 2 + 5;
-
-  draw_border(game_x, game_y);
-
-  // sidebar
-  int sidebar_x = game_x + (GAME_LOGIC_WIDTH * 2) + 6;
-
-  move(game_y, sidebar_x);
-  addstr("TETRIS TEST UI");
-
-  Tetrimino nextShape = next_piece();
-  draw_next_preview(&nextShape, game_y + 2, sidebar_x);
-
-  move(game_y + 8, sidebar_x);
-  addstr("Score: 0");
-
-  move(game_y + 10, sidebar_x);
-  addstr("Level: 1");
-
-  move(game_y + 12, sidebar_x);
-  addstr("Controls:");
-
-  move(game_y + 13, sidebar_x);
-  addstr("W / Up    Rotate");
-
-  move(game_y + 14, sidebar_x);
-  addstr("A / Left  Move Left");
-
-  move(game_y + 15, sidebar_x);
-  addstr("D / Right Move Right");
-
-  move(game_y + 16, sidebar_x);
-  addstr("S / Down  Soft Drop");
-
-  draw_bottom_bar(game_y + GAME_LOGIC_HEIGHT + 3, COLS);
-
-  refresh();
-
-  while (1) {
-    int input = getch();
-
-    if (input == 'q') {
-      tileset = (tileset + 1) % 3;
-      nextShape = next_piece();
-      draw_next_preview(&nextShape, game_y + 2, sidebar_x);
-    }
-
-    refresh();
-
-    usleep(16000);
-  }
-
-  endwin();
-  return 0;
+  draw_next_piece_border(sidebar_y, sidebar_x);
 }

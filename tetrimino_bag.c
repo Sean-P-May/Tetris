@@ -44,3 +44,11 @@ Tetrimino next_piece() {
 
   return _tetrimino_bag.items[_tetrimino_bag.current_items];
 }
+
+Tetrimino preview_next_piece() {
+  if (_tetrimino_bag.current_items <= 1) {
+    _fill_bag();
+    _shuffle_bag();
+  }
+  return _tetrimino_bag.items[_tetrimino_bag.current_items - 1];
+}
