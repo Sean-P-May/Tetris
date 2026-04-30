@@ -203,7 +203,7 @@ bool can_rotate(Tetrimino *current, enum Rotation direction) {
     next_rotation = current->shape[(current->rotation + 1) % ROTATION];
     break;
   case CCW:
-    next_rotation = current->shape[(current->rotation + 3) % ROTATION]; // +3 so it doesnt go negative
+    next_rotation = current->shape[(current->rotation + ROTATION - 1) % ROTATION]; // +3 so it doesnt go negative
     break;
   }
 
@@ -233,6 +233,73 @@ bool can_rotate(Tetrimino *current, enum Rotation direction) {
   }
 
   return true;
+}
+
+void rotate(Tetrimino *current, enum Rotation direction) {
+  if (can_rotate(current, direction)) {
+    switch (direction) {
+    case CW:
+      current->rotation = (current->rotation + 1) % ROTATION;
+      break;
+    case CCW:
+      current->rotation = (current->rotation + ROTATION - 1) % ROTATION;
+      break;
+    }
+    return;
+  }
+  //Check if it can be rotated if it were x-1 (left)
+  if (can_move(current, LEFT)) {
+    current->position.x--;
+    if (can_rotate(current, direction)) {
+      switch (direction) {
+      case CW:
+        current->rotation = (current->rotation + 1) % ROTATION;
+        break;
+      case CCW:
+        current->rotation = (current->rotation + ROTATION - 1) % ROTATION;
+        break;
+      }
+      return;
+    }
+    // check if it could be rotated if it was x-2 (2 left) (special case for I-block)
+    else if (can_move(current, LEFT)) {
+      current->position.x--;
+      if (can_rotate(current, direction)) {
+        switch (direction) {
+        case CW:
+          current->rotation = (current->rotation + 1) % ROTATION;
+          break;
+        case CCW:
+          current->rotation = (current->rotation + ROTATION - 1) % ROTATION;
+          break;
+        }
+        return;
+      } else { // move back to old x
+        current->position.x += 2;
+      }
+    } else { // move back to old x
+      current->position.x++;
+    }
+  }
+  
+
+    //Check if it can be rotated if it were x+1 (right)
+  if (can_move(current, RIGHT)) {
+    current->position.x++;
+    if (can_rotate(current, direction)) {
+      switch (direction) {
+      case CW:
+        current->rotation = (current->rotation + 1) % ROTATION;
+        break;
+      case CCW:
+        current->rotation = (current->rotation + ROTATION - 1) % ROTATION;
+        break;
+      }
+      return;
+    } else { // move back to old x
+      current->position.x--;
+    }
+  }
 }
 
 int clear_lines() {
@@ -307,15 +374,11 @@ void input_switch(Tetrimino *currentShape) {
   case KEY_UP:
   case 'e':
   case 'w':
-    if (can_rotate(currentShape, CW)) {
-      currentShape->rotation = (currentShape->rotation + 1) % ROTATION;
-    }
+    rotate(currentShape, CW);
     break;
 
   case 'q':
-    if (can_rotate(currentShape, CCW)) {
-      currentShape->rotation = (currentShape->rotation + 3) % ROTATION;
-    }
+    rotate(currentShape, CCW);
     break;
 
 
