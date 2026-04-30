@@ -25,19 +25,19 @@ const char *SQUARES[][10] = {{
                                  "⬜"  // 9
                              },
 
-                             {
-                                 // Theme 1 - Hearts
-                                 "  ", // 0
-                                 "❤️",  // 1
-                                 "🧡", // 2
-                                 "💛", // 3
-                                 "💚", // 4
-                                 "💙", // 5
-                                 "💜", // 6
-                                 "🤎", // 7
-                                 "🖤", // 8
-                                 "🤍"  // 9
-                             },
+                             // {
+                             //     // Theme 1 - Hearts
+                             //     "  ", // 0
+                             //     "❤️",  // 1
+                             //     "🧡", // 2
+                             //     "💛", // 3
+                             //     "💚", // 4
+                             //     "💙", // 5
+                             //     "💜", // 6
+                             //     "🤎", // 7
+                             //     "🖤", // 8
+                             //     "🤍"  // 9
+                             // },
 
                              {
                                  // Theme 2 - Food
@@ -270,9 +270,6 @@ int main() {
   move(game_y + 16, sidebar_x);
   addstr("S / Down  Soft Drop");
 
-  move(game_y + 18, sidebar_x);
-  addstr("Press q to quit");
-
   draw_bottom_bar(game_y + GAME_LOGIC_HEIGHT + 3, COLS);
 
   refresh();
@@ -281,10 +278,11 @@ int main() {
     int input = getch();
 
     if (input == 'q') {
-      break;
+      tileset = (tileset + 1) % 3;
+      nextShape = next_piece();
+      draw_next_preview(&nextShape, game_y + 2, sidebar_x);
     }
 
-    draw_bottom_bar(game_y + GAME_LOGIC_HEIGHT + 3, COLS);
     refresh();
 
     usleep(16000);
