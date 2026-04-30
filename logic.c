@@ -325,8 +325,8 @@ void input_switch(Tetrimino *currentShape) {
     break;
   case 'm':
     tileset = (tileset + 1) % 4;
-    update_game_area(logic_area_frame, logic_area_state, currentShape, 10, 10);
-    draw_next_preview(45, 45);
+    update_game_area(logic_area_frame, logic_area_state, currentShape);
+    draw_next_preview();
     break;
   case 'p':
     pause_game();
@@ -334,20 +334,19 @@ void input_switch(Tetrimino *currentShape) {
   }
 }
 void game_logic_loop() {
-  draw_statess_ui(10, 10);
+  draw_ui();
   int active = 1;
   while (active) {
     bool delay = false; // 1 more opportunity to move piece before it lands, to
                         // make things like t-spins possible
     Tetrimino currentShape = next_piece();
-    draw_next_preview(10, 40);
+    draw_next_preview();
     while (can_move_down(&currentShape) || !delay) {
       uint64_t time = get_time();
       while (get_time() < time + secInms) {
         input_switch(&currentShape);
         // flushinp();
-        update_game_area(logic_area_frame, logic_area_state, &currentShape, 10,
-                         10);
+        update_game_area(logic_area_frame, logic_area_state, &currentShape);
       }
       if (can_move_down(&currentShape)) {
         currentShape.position.y++;
@@ -356,7 +355,7 @@ void game_logic_loop() {
       }
     }
 
-    update_game_area(logic_area_frame, logic_area_state, &currentShape, 10, 10);
+    update_game_area(logic_area_frame, logic_area_state, &currentShape);
     copy_frame_to_state();
     score += clear_lines(); // score = number of lines cleared
     int w_or_l = check_win_lose();
