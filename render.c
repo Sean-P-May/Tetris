@@ -226,10 +226,10 @@ void draw_bottom_bar() {
   attron(COLOR_PAIR(1));
 
   move(LINES - 1, 0);
-  for (int i = 0; i < COLS - 2; i++)
+  for (int i = 0; i < COLS; i++)
     addch(' ');
 
-  move(LINES - 1, layout.game_x - 24);
+  move(LINES - 1, layout.game_x - 28);
   addstr("Quit(ctrl-c) Left(a) Down(s) Right(d) RotateCW(w,e) RotateCCW(q)  "
          "Pause(p) Switch Tileset(m)");
 
