@@ -38,7 +38,7 @@ const char *pause_block[] = {
 
 const char **unpause_frames[] = {pause_block, block3, block2, block1};
 
-    const char *block5[] = {
+    const char *title_text[] = {
         "🟥🟥🟥🟥🟥  🟥🟥🟥  🟥🟥🟥🟥🟥 🟥🟥🟥  🟥  🟥🟥🟥🟥",
         "    🟥      🟥          🟥     🟥      🟥  🟥",
         "    🟥      🟥🟥🟥      🟥     🟥      🟥  🟥🟥🟥🟥",
@@ -47,7 +47,7 @@ const char **unpause_frames[] = {pause_block, block3, block2, block1};
         NULL
     };
 
-    const char *block6[] = {
+    const char *game_over_text[] = {
         "🟥🟥🟥🟥  🟥🟥🟥🟥  🟥🟥🟥🟥🟥  🟥🟥🟥    🟥🟥🟥🟥  🟥      🟥 🟥🟥🟥  🟥🟥🟥  🟥",
         "🟥        🟥    🟥  🟥  🟥  🟥  🟥        🟥    🟥   🟥    🟥  🟥      🟥      🟥",
         "🟥  🟥🟥  🟥🟥🟥🟥  🟥  🟥  🟥  🟥🟥🟥    🟥    🟥    🟥  🟥   🟥🟥🟥  🟥      🟥",
@@ -56,7 +56,7 @@ const char **unpause_frames[] = {pause_block, block3, block2, block1};
         NULL
     };
 
-    const char *block7[] = {
+    const char *winner_text[] = {
         "🟥      🟥  🟥  🟥🟥🟥🟥  🟥🟥🟥🟥  🟥🟥🟥  🟥🟥🟥 🟥",
         "🟥      🟥  🟥  🟥    🟥  🟥    🟥  🟥      🟥     🟥",
         "🟥  🟥  🟥  🟥  🟥    🟥  🟥    🟥  🟥🟥🟥  🟥     🟥",
