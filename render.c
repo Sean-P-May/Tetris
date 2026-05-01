@@ -227,7 +227,7 @@ void draw_bottom_bar() {
     addch(' ');
 
   move(LINES - 1, layout.game_x - 28);
-  addstr("Quit(ctrl-c) Left(a) Down(s) Right(d) RotateCW(w,e) RotateCCW(q)  "
+  addstr("Quit(ctrl-c) Left(a/←) Down(s/↓) Right(d/→) RotateCW(w/e/↑) RotateCCW(q)  "
          "Pause(p) Switch Tileset(m)");
 }
 
