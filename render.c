@@ -1,7 +1,8 @@
+#include "block_text.c"
 #include "tetrimino_bag.c"
+#include "tiles.c"
 #include <bits/time.h>
 #include <curses.h>
-#include <locale.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <unistd.h>
@@ -15,59 +16,6 @@
 #define SIDEBAR 14
 #define MIN_HEIGHT PLAY_AREA_HEIGHT + 6
 #define MIN_WIDTH PLAY_AREA_WIDTH + SIDEBAR_GAP + SIDEBAR
-
-const char *SQUARES[][10] = {{
-                                 // Theme 0 - Squares
-                                 "  ", // 0
-                                 "🟥", // 1
-                                 "🟧", // 2
-                                 "🟨", // 3
-                                 "🟩", // 4
-                                 "🟦", // 5
-                                 "🟪", // 6
-                                 "🟫", // 7
-                                 "⬛", // 8
-                                 "⬜"  // 9
-                             },
-                             {
-                                 // Theme 1 - Hearts
-                                 "  ", // 0
-                                 "🩷", // 1
-                                 "🧡", // 2
-                                 "💛", // 3
-                                 "💚", // 4
-                                 "💙", // 5
-                                 "💜", // 6
-                                 "🤎", // 7
-                                 "🖤", // 8
-                                 "🤍"  // 9
-                             },
-                             {
-                                 // Theme 2 - Food
-                                 "  ", // 0
-                                 "🍎", // 1
-                                 "🍊", // 2
-                                 "🍋", // 3
-                                 "🥝", // 4
-                                 "🍆", // 5
-                                 "🍇", // 6
-                                 "🍫", // 7
-                                 "🍑", // 8
-                                 "🍕"  // 9
-                             },
-                             {
-                                 // Theme 3 - Animals
-                                 "  ", // 0
-                                 "🐶", // 1
-                                 "🐱", // 2
-                                 "🐭", // 3
-                                 "🐸", // 4
-                                 "🐟", // 5
-                                 "🐙", // 6
-                                 "🐻", // 7
-                                 "🐺", // 8
-                                 "🐰"  // 9
-                             }};
 
 int tileset = 0;
 
@@ -141,6 +89,15 @@ void init_layout(void) {
 // ---------------------------------------------------------------------------
 // Draw functions — no position parameters, they read from the global layout
 // ---------------------------------------------------------------------------
+
+void clear_area(int x, int y, int height, int width) {
+  for (int i = 0; i < height; i++) {
+    move(y + i, x);
+    for (int j = 0; j < width; j++) {
+      addstr(" ");
+    }
+  }
+}
 
 void draw_game_area_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
   for (int row = 0; row < PLAY_AREA_HEIGHT; row++) {
@@ -276,10 +233,36 @@ void draw_bottom_bar(void) {
   attroff(COLOR_PAIR(1));
 }
 
+void draw_block_text(const char **block_text, int y, int x) {
+  for (int i = 0; block_text[i] != NULL; i++) {
+    move(y + i, x);
+    addstr(block_text[i]);
+  }
+}
+
+void draw_pause() {
+  draw_block_text(pause_block, layout.sidebar_y + 14, layout.sidebar_x + 4);
+}
+
+void unpause_animation(void) {
+  int x = layout.sidebar_x + 4;
+  int y = layout.sidebar_y + 14;
+  clear_area(x, y, 5, 8);
+  for (int j = 1; j < 4; j++) {
+    const char **block = unpause_frames[j];
+
+    draw_block_text(block, y, x);
+
+    refresh();
+    usleep(1000000);
+    clear_area(x, y, 5, 8);
+  }
+}
 void draw_ui(void) {
-  recalculate_layout();
+  init_layout();
   start_color();
   draw_bottom_bar();
   draw_border();
   draw_next_piece_border();
+  unpause_animation();
 }

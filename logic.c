@@ -258,16 +258,11 @@ void show_message(char *message) {
 }
 
 void pause_game() {
-  show_message("PAUSED");
+  draw_pause();
   while (getch() != 'p') {
     ;
   }
-  char msg[2] = {0};
-  for (int i = 3; i > 0; i--) {
-    msg[0] = i + '0';
-    show_message(msg);
-    sleep(gravity_speed);
-  }
+  unpause_animation();
   return;
 }
 
@@ -345,7 +340,6 @@ void game_logic_loop() {
       uint64_t time = get_time();
       while (get_time() < time + secInms) {
         input_switch(&currentShape);
-        // flushinp();
         update_game_area(logic_area_frame, logic_area_state, &currentShape);
       }
       if (can_move_down(&currentShape)) {
