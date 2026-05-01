@@ -238,6 +238,14 @@ void draw_block_text(const char **block_text, int y, int x) {
   }
 }
 
+void line_clear_animation(int row) {
+  clear_area(layout.game_y + row, layout.game_x, 0, GAME_LOGIC_WIDTH);
+  draw_block_text(row_clear, layout.game_y+row, layout.game_x);
+  refresh();
+  usleep(2*1000000/5); // 2/5 s
+  clear_area(layout.game_y + row, layout.game_x, 0, GAME_LOGIC_WIDTH);
+}
+
 void draw_pause() {
   draw_block_text(pause_block, layout.sidebar_y + 14, layout.sidebar_x + 4);
 }

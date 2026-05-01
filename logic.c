@@ -107,8 +107,7 @@ bool can_rotate(Tetrimino *current, enum Rotation direction) {
     next_rotation = current->shape[(current->rotation + 1) % ROTATION];
     break;
   case CCW:
-    next_rotation = current->shape[(current->rotation + ROTATION - 1) %
-                                   ROTATION]; // +3 so it doesnt go negative
+    next_rotation = current->shape[(current->rotation + ROTATION - 1) % ROTATION]; // +ROTATION so it doesnt go negative
     break;
   }
 
@@ -238,6 +237,7 @@ int clear_lines() {
     if (complete) // if row is full (to be cleared)
     {
       // move everything above the row down by one, TODO: play animation (?)
+      line_clear_animation(row);
       for (int i = row; i >= 0;
            i--) // reversed so above rows aren't already overwritten
       {

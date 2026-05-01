@@ -64,3 +64,8 @@ const char **unpause_frames[] = {pause_block, block3, block2, block1};
         "🟥🟥🟥🟥🟥  🟥  🟥    🟥  🟥    🟥  🟥🟥🟥  🟥     🟥",
         NULL
     };
+
+    const char *row_clear[] = {
+        "💥💥💥💥💥💥💥💥💥💥",
+        NULL
+    };
