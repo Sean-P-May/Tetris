@@ -236,8 +236,10 @@ int clear_lines() {
     }
     if (complete) // if row is full (to be cleared)
     {
-      // move everything above the row down by one, TODO: play animation (?)
+      // play aniamtion (don't finish until done w/ all rows)
       line_clear_animation(row);
+
+      // move everything above the row down by one
       for (int i = row; i >= 0;
            i--) // reversed so above rows aren't already overwritten
       {
