@@ -5,6 +5,7 @@
 #include <curses.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <unistd.h>
 
 #define GAME_LOGIC_WIDTH 10
@@ -77,7 +78,7 @@ int recalculate_layout(void) {
 }
 
 // Call right after initscr(). Exits with a message if terminal is too small.
-void init_layout(void) {
+void init_layout() {
   if (recalculate_layout() != 0) {
     endwin();
     fprintf(stderr, "Terminal too small! Need at least %d cols x %d rows.\n",
@@ -90,7 +91,7 @@ void init_layout(void) {
 // Draw functions — no position parameters, they read from the global layout
 // ---------------------------------------------------------------------------
 
-void clear_area(int x, int y, int height, int width) {
+void clear_area(int y, int x, int height, int width) {
   for (int i = 0; i < height; i++) {
     move(y + i, x);
     for (int j = 0; j < width; j++) {
@@ -138,7 +139,7 @@ void update_game_area(int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH],
   draw_game_area_frame(logic_area_frame);
 }
 
-void draw_border(void) {
+void draw_border() {
   const char *border = "◾️";
   int y = layout.border_y;
   int x = layout.border_x;
@@ -162,7 +163,7 @@ void draw_border(void) {
   }
 }
 
-void draw_next_piece_border(void) {
+void draw_next_piece_border() {
   const char *border = "◾️";
   const int BOX_WIDTH = 12;
   const int BOX_HEIGHT = 6;
@@ -191,7 +192,7 @@ void draw_next_piece_border(void) {
   }
 }
 
-void draw_next_preview(void) {
+void draw_next_preview() {
   Tetrimino next = preview_next_piece();
   int (*shape)[4] = next.shape[next.rotation];
 
@@ -214,9 +215,11 @@ void draw_next_preview(void) {
   }
 }
 
-void update_score(int score) {}
-
-void draw_bottom_bar(void) {
+void update_score(int score) {
+  move(layout.sidebar_y + 8, layout.sidebar_x + 1);
+  printw("lines: %d", score);
+}
+void draw_bottom_bar() {
   int custom_bg = 10;
   init_color(custom_bg, 102, 114, 137);
   init_pair(1, COLOR_WHITE, custom_bg);
@@ -226,9 +229,9 @@ void draw_bottom_bar(void) {
   for (int i = 0; i < COLS - 2; i++)
     addch(' ');
 
-  move(LINES - 1, layout.game_x);
-  addstr(
-      "quit(ctrl-c) left(a) right(d) down(s) Pause(p)    Switch Tileset: (m)");
+  move(LINES - 1, 2);
+  addstr("quit(ctrl-c) left(a) down(s) right(d) rotateCW(w,e) rotateCCW(q)  "
+         "Pause(p) Switch Tileset(m)");
 
   attroff(COLOR_PAIR(1));
 }
@@ -244,10 +247,10 @@ void draw_pause() {
   draw_block_text(pause_block, layout.sidebar_y + 14, layout.sidebar_x + 4);
 }
 
-void unpause_animation(void) {
+void unpause_animation() {
   int x = layout.sidebar_x + 4;
   int y = layout.sidebar_y + 14;
-  clear_area(x, y, 5, 8);
+  clear_area(y, x, 5, 8);
   for (int j = 1; j < 4; j++) {
     const char **block = unpause_frames[j];
 
@@ -255,12 +258,40 @@ void unpause_animation(void) {
 
     refresh();
     usleep(1000000);
-    clear_area(x, y, 5, 8);
+    clear_area(y, x, 5, 8);
   }
 }
-void draw_ui(void) {
+
+void draw_full_screen_text(const char **block_text, int offset_y,
+                           int offset_x) {
+  clear();
+  clear_area(0, 0, layout.term_h, layout.term_w);
+
+  int y = layout.game_y + offset_y;
+  int x = layout.game_x + offset_x;
+
+  draw_block_text(block_text, y, x);
+
+  refresh();
+}
+
+void draw_winner() { draw_full_screen_text(winner_text, 8, -10); }
+
+void draw_title() {
+  draw_full_screen_text(title_text, 8, -10);
+  sleep(2);
+  clear();
+}
+void draw_game_over() {
+  draw_full_screen_text(game_over_text, 8, -20);
+  sleep(3);
+}
+void draw_ui() {
   init_layout();
   start_color();
+  draw_title();
+  update_score(0);
+
   draw_bottom_bar();
   draw_border();
   draw_next_piece_border();

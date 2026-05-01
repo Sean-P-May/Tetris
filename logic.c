@@ -352,14 +352,15 @@ void game_logic_loop() {
     update_game_area(logic_area_frame, logic_area_state, &currentShape);
     copy_frame_to_state();
     score += clear_lines(); // score = number of lines cleared
+    update_score(score);
     int w_or_l = check_win_lose();
     switch (w_or_l) {
     case 1:
-      show_message("YOU WIN!");
+      draw_winner();
       active = 0;
       break;
     case -1:
-      show_message("YOU LOSE!");
+      draw_game_over();
       active = 0;
       break;
     }
