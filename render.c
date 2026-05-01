@@ -229,8 +229,8 @@ void draw_bottom_bar() {
   for (int i = 0; i < COLS - 2; i++)
     addch(' ');
 
-  move(LINES - 1, 2);
-  addstr("quit(ctrl-c) left(a) down(s) right(d) rotateCW(w,e) rotateCCW(q)  "
+  move(LINES - 1, layout.game_x - 24);
+  addstr("Quit(ctrl-c) Left(a) Down(s) Right(d) RotateCW(w,e) RotateCCW(q)  "
          "Pause(p) Switch Tileset(m)");
 
   attroff(COLOR_PAIR(1));
