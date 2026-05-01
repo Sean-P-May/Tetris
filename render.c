@@ -204,7 +204,7 @@ void draw_next_preview() {
 
   // sidebar_x is the left border of the box; inner tiles start 2 cols in
   int x = layout.sidebar_x + 2 + x_offset;
-  int y = layout.sidebar_y + 1; // skip top border row
+  int y = layout.sidebar_y + 2; // skip top border row
 
   for (int row = 0; row < SHAPE_LENGTH; row++) {
     for (int col = 0; col < SHAPE_LENGTH; col++) {
@@ -221,19 +221,14 @@ void update_score(int score) {
 }
 void draw_bottom_bar() {
   int custom_bg = 10;
-  init_color(custom_bg, 102, 114, 137);
-  init_pair(1, COLOR_WHITE, custom_bg);
-  attron(COLOR_PAIR(1));
 
   move(LINES - 1, 0);
-  for (int i = 0; i < COLS; i++)
+  for (int i = 0; i < COLS - i; i++)
     addch(' ');
 
   move(LINES - 1, layout.game_x - 28);
   addstr("Quit(ctrl-c) Left(a) Down(s) Right(d) RotateCW(w,e) RotateCCW(q)  "
          "Pause(p) Switch Tileset(m)");
-
-  attroff(COLOR_PAIR(1));
 }
 
 void draw_block_text(const char **block_text, int y, int x) {
@@ -288,7 +283,6 @@ void draw_game_over() {
 }
 void draw_ui() {
   init_layout();
-  start_color();
   draw_title();
   update_score(0);
 
