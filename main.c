@@ -6,7 +6,7 @@
 #include <unistd.h>
 
 #define PLAY_AREA_WIDTH                                                        \
-  GAME_LOGIC_WIDTH * 2 // *2 because emjois take up two spaces
+  GAME_LOGIC_WIDTH * 2 // *2 because emojis take up two spaces
 #define PLAY_AREA_HEIGHT GAME_LOGIC_HEIGHT
 
 int play_area_buffer[PLAY_AREA_HEIGHT][GAME_LOGIC_WIDTH];

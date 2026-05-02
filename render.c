@@ -227,7 +227,8 @@ void draw_bottom_bar() {
     addch(' ');
 
   move(LINES - 1, layout.game_x - 28);
-  addstr("Quit(ctrl-c) Left(a/←) Down(s/↓) Right(d/→) RotateCW(w/e/↑) RotateCCW(q)  "
+  addstr("Quit(ctrl-c) Left(a/←) Down(s/↓) Right(d/→) RotateCW(w/e/↑) "
+         "RotateCCW(q)  "
          "Pause(p) Switch Tileset(m)");
 }
 
@@ -236,6 +237,13 @@ void draw_block_text(const char **block_text, int y, int x) {
     move(y + i, x);
     addstr(block_text[i]);
   }
+}
+
+void line_clear_animation(int row) {
+  clear_area(layout.game_y + row, layout.game_x, 0, GAME_LOGIC_WIDTH);
+  draw_block_text(row_clear, layout.game_y + row, layout.game_x);
+  refresh();
+  usleep(1000000 / 8); // 1/5 s
 }
 
 void draw_pause() {
