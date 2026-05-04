@@ -1,3 +1,4 @@
+// Tile sets by Sean May
 const char *SQUARES[][10] = {{
                                  // Theme 0 - Squares
                                  "  ", // 0

@@ -1,6 +1,6 @@
 #include <stdlib.h>   
 
-
+// Art by Sean May
 const char *pause_block[] = {
         "🟥  🟥",
         "🟥  🟥",

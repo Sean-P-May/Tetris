@@ -7,7 +7,7 @@
 #define HIGH_SCORE_PATH ".high_scores"
 
 
-//By Sean May currently unused
+//By Sean May, currently unused
 typedef struct {
   int score;
   char name[100];
