@@ -1,8 +1,8 @@
 #include "render.c"
-#include <bits/time.h>
 #include <time.h>
 #include <unistd.h>
 
+#include <stdbool.h>
 const int secInms = 1000;
 int logic_area_state[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
@@ -10,14 +10,9 @@ int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH];
 int score;
 
 enum Direction { LEFT, RIGHT, DOWN };
-
 enum Rotation { CW, CCW };
 
-int level = 1;
-int speed = 2500; // milliseconds
-
-int gravity_speed = 1; // seconds
-
+// check if current shape can move down by Sean May
 bool can_move_down(Tetrimino *current) {
   int (*shape)[SHAPE_LENGTH] = current->shape[current->rotation];
 
@@ -57,6 +52,8 @@ bool can_move_down(Tetrimino *current) {
   return true;
 }
 
+
+//check if the shape can move in a given direction by Sean May
 bool can_move(Tetrimino *current, enum Direction direction) {
   int x = current->position.x;
   int y = current->position.y;
@@ -100,6 +97,8 @@ bool can_move(Tetrimino *current, enum Direction direction) {
 
   return true;
 }
+
+// checks if current shape is able to rotate by Sean May fixed edited by Joseph Burns
 bool can_rotate(Tetrimino *current, enum Rotation direction) {
   int (*next_rotation)[SHAPE_LENGTH];
   switch (direction) {
@@ -107,7 +106,9 @@ bool can_rotate(Tetrimino *current, enum Rotation direction) {
     next_rotation = current->shape[(current->rotation + 1) % ROTATION];
     break;
   case CCW:
-    next_rotation = current->shape[(current->rotation + ROTATION - 1) % ROTATION]; // +ROTATION so it doesnt go negative
+    next_rotation =
+        current->shape[(current->rotation + ROTATION - 1) %
+                       ROTATION]; // +ROTATION so it doesnt go negative
     break;
   }
 
@@ -139,6 +140,7 @@ bool can_rotate(Tetrimino *current, enum Rotation direction) {
   return true;
 }
 
+// rotates the current shape by joesph burns
 void rotate(Tetrimino *current, enum Rotation direction) {
   if (can_rotate(current, direction)) {
     switch (direction) {
@@ -223,6 +225,7 @@ void rotate(Tetrimino *current, enum Rotation direction) {
   }
 }
 
+//clears completed lines by joesph burns
 int clear_lines() {
   int lines = 0; // total # of lines, 0 to 4
   for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
@@ -259,6 +262,10 @@ int clear_lines() {
   return lines; // return how many lines cleared
 }
 
+
+
+/* Copies the frame with the current piece in place no long able to move
+ * and says it to the state array by Sean May */
 void copy_frame_to_state() {
   for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
     for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
@@ -267,15 +274,7 @@ void copy_frame_to_state() {
   }
 }
 
-void show_message(char *message) {
-  move(GAME_LOGIC_HEIGHT / 2, 0);
-  addstr("                    ");
-  refresh();
-  move(GAME_LOGIC_HEIGHT / 2, 0);
-  addstr(message);
-  refresh();
-}
-
+//pauses game by Joseph Burns
 void pause_game() {
   draw_pause();
   while (getch() != 'p') {
@@ -284,7 +283,7 @@ void pause_game() {
   unpause_animation();
   return;
 }
-
+//check if player has won by Joseph Burns
 int check_win_lose() {
   if (score >= 20) {
     return 1;
@@ -297,12 +296,16 @@ int check_win_lose() {
   return 0;
 }
 
+
+/*gets the current time in milliseconds to check
+ if enough time has passed to lower current piece by sean may*/
 uint64_t get_time() {
   struct timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);
   return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
+// Control input switch by Sean May and Joseph Burns
 void input_switch(Tetrimino *currentShape) {
   int input = getch();
 
@@ -347,8 +350,9 @@ void input_switch(Tetrimino *currentShape) {
     break;
   }
 }
+
+//Main logic loop by Sean May and Joseph Burns
 void game_logic_loop() {
-  draw_ui();
   int active = 1;
   while (active) {
     bool delay = false; // 1 more opportunity to move piece before it lands, to

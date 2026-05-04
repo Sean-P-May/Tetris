@@ -5,6 +5,9 @@
 #include <unistd.h>
 
 #define HIGH_SCORE_PATH ".high_scores"
+
+
+//By Sean May currently unused
 typedef struct {
   int score;
   char name[100];
@@ -38,10 +41,3 @@ int add_high_scores(HighScoreEntry *high_score_entry) {
   return 1;
 }
 
-int main() {
-  char *name = "Sean May";
-  int points = 2355423;
-
-  HighScoreEntry entry = {.score = points, .name = "Billy Bob"};
-  add_high_scores(&entry);
-}

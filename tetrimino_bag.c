@@ -5,6 +5,8 @@
 #define SET_SIZE 7
 #define TOTAL_TETRIMINOS (SETS * SET_SIZE)
 
+// all by Sean May
+
 struct Tetrimino_Bag {
   int current_items;
   Tetrimino items[TOTAL_TETRIMINOS];

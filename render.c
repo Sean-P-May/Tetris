@@ -3,7 +3,6 @@
 #include "tiles.c"
 #include <bits/time.h>
 #include <curses.h>
-#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -17,6 +16,9 @@
 #define SIDEBAR 14
 #define MIN_HEIGHT PLAY_AREA_HEIGHT + 6
 #define MIN_WIDTH PLAY_AREA_WIDTH + SIDEBAR_GAP + SIDEBAR
+//everything but clears lines animation was done by Sean May
+
+
 
 int tileset = 0;
 
@@ -219,6 +221,7 @@ void update_score(int score) {
   move(layout.sidebar_y + 8, layout.sidebar_x + 1);
   printw("lines: %d", score);
 }
+//By Sean May edited by Joesph Burns
 void draw_bottom_bar() {
   int custom_bg = 10;
 
@@ -238,7 +241,7 @@ void draw_block_text(const char **block_text, int y, int x) {
     addstr(block_text[i]);
   }
 }
-
+//draws exploding emoji before deleting lines by Joesph Burns
 void line_clear_animation(int row) {
   clear_area(layout.game_y + row, layout.game_x, 0, GAME_LOGIC_WIDTH);
   draw_block_text(row_clear, layout.game_y + row, layout.game_x);

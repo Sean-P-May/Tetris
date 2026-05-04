@@ -10,6 +10,8 @@
 #define J_ID 6
 #define L_ID 7
 
+// all by Sean May
+
 typedef struct {
     int x;
     int y;
