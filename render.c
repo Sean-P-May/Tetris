@@ -267,8 +267,8 @@ void draw_block_text(const char **block_text, int y, int x) {
 }
 // draws exploding emoji before deleting lines by Joesph Burns
 void line_clear_animation(int row) {
-  clear_area(layout.game_y + row, layout.game_x, 0, GAME_LOGIC_WIDTH);
-  draw_block_text(row_clear, layout.game_y + row, layout.game_x);
+  clear_area(layout.game_y + row, layout.game_x, 0, GAME_LOGIC_WIDTH); // clear current row
+  draw_block_text(row_clear, layout.game_y + row, layout.game_x); // draw line of explosion emojis
   refresh();
   usleep(1000000 / 8); // 1/5 s
 }

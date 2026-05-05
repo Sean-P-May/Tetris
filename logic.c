@@ -142,6 +142,7 @@ bool can_rotate(Tetrimino *current, enum Rotation direction) {
 
 // rotates the current shape by joesph burns
 void rotate(Tetrimino *current, enum Rotation direction) {
+  // Check if it can be rotated normally
   if (can_rotate(current, direction)) {
     switch (direction) {
     case CW:
@@ -153,7 +154,7 @@ void rotate(Tetrimino *current, enum Rotation direction) {
     }
     return;
   }
-  // Check if it can be rotated if it were x-1 (left)
+  // Check if it can be rotated if it were x-1 (1 left)
   if (can_move(current, LEFT)) {
     current->position.x--;
     if (can_rotate(current, direction)) {
@@ -189,7 +190,7 @@ void rotate(Tetrimino *current, enum Rotation direction) {
     }
   }
 
-  // Check if it can be rotated if it were x+1 (right)
+  // Check if it can be rotated if it were x+1 (1 right)
   if (can_move(current, RIGHT)) {
     current->position.x++;
     if (can_rotate(current, direction)) {
@@ -275,7 +276,7 @@ void copy_frame_to_state() {
 // pauses game by Joseph Burns
 void pause_game() {
   draw_pause();
-  while (getch() != 'p') {
+  while (getch() != 'p') { // wait for 'p' to resume
     ;
   }
   unpause_animation();
@@ -283,10 +284,10 @@ void pause_game() {
 }
 // check if player has won by Joseph Burns
 int check_win_lose() {
-  if (score >= 20) {
+  if (score >= 20) { // if score >= 20, they win
     return 1;
   }
-  for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+  for (int col = 0; col < GAME_LOGIC_WIDTH; col++) { // check if top row has any pieces, if so they lose.
     if (logic_area_state[0][col] != 0) {
       return -1;
     }
@@ -378,17 +379,18 @@ void game_logic_loop() {
     update_score(score);
     int w_or_l = check_win_lose();
     switch (w_or_l) {
-    case 1:
+    case 1: // win
       draw_winner();
       active = 0;
       break;
-    case -1:
+    case -1: // lose
       draw_game_over();
       active = 0;
       break;
-    }
+    } // if w_or_l == 0 then neither, do nothing
   }
-
+  
+  // end game
   sleep(3);
   endwin();
 }
