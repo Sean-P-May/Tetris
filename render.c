@@ -3,6 +3,7 @@
 #include "tiles.c"
 #include <bits/time.h>
 #include <curses.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -16,11 +17,11 @@
 #define SIDEBAR 14
 #define MIN_HEIGHT PLAY_AREA_HEIGHT + 6
 #define MIN_WIDTH PLAY_AREA_WIDTH + SIDEBAR_GAP + SIDEBAR
-//everything but clears lines animation was done by Sean May
-
-
+// everything but clears lines animation was done by Sean May
 
 int tileset = 0;
+
+bool debug_mode = false;
 
 // ---------------------------------------------------------------------------
 // Layout — one global struct, computed once at startup via recalculate_layout()
@@ -113,6 +114,26 @@ void draw_game_area_frame(int frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
   }
   refresh();
 }
+void debug_draw(int y, int x,
+                int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH]) {
+  move(y, x);
+  for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
+    move(y + row, x);
+    for (int col = 0; col < GAME_LOGIC_WIDTH; col++) {
+      printw("%d ", logic_area_frame[row][col]);
+    }
+  }
+}
+
+void toggle_debug() {
+  if (debug_mode) {
+    debug_mode = false;
+    clear_area(layout.game_y, layout.game_x - 24, GAME_LOGIC_HEIGHT,
+               GAME_LOGIC_WIDTH * 2);
+    return;
+  }
+  debug_mode = true;
+}
 
 void update_game_area(int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH],
                       int logic_area_state[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH],
@@ -139,6 +160,9 @@ void update_game_area(int logic_area_frame[GAME_LOGIC_HEIGHT][GAME_LOGIC_WIDTH],
   }
 
   draw_game_area_frame(logic_area_frame);
+  if (debug_mode) {
+    debug_draw(layout.game_y, layout.game_x - 24, logic_area_frame);
+  }
 }
 
 void draw_border() {
@@ -221,7 +245,7 @@ void update_score(int score) {
   move(layout.sidebar_y + 8, layout.sidebar_x + 1);
   printw("lines: %d", score);
 }
-//By Sean May edited by Joesph Burns
+// By Sean May edited by Joesph Burns
 void draw_bottom_bar() {
   int custom_bg = 10;
 
@@ -241,7 +265,7 @@ void draw_block_text(const char **block_text, int y, int x) {
     addstr(block_text[i]);
   }
 }
-//draws exploding emoji before deleting lines by Joesph Burns
+// draws exploding emoji before deleting lines by Joesph Burns
 void line_clear_animation(int row) {
   clear_area(layout.game_y + row, layout.game_x, 0, GAME_LOGIC_WIDTH);
   draw_block_text(row_clear, layout.game_y + row, layout.game_x);

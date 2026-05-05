@@ -52,8 +52,7 @@ bool can_move_down(Tetrimino *current) {
   return true;
 }
 
-
-//check if the shape can move in a given direction by Sean May
+// check if the shape can move in a given direction by Sean May
 bool can_move(Tetrimino *current, enum Direction direction) {
   int x = current->position.x;
   int y = current->position.y;
@@ -98,7 +97,8 @@ bool can_move(Tetrimino *current, enum Direction direction) {
   return true;
 }
 
-// checks if current shape is able to rotate by Sean May fixed edited by Joseph Burns
+// checks if current shape is able to rotate by Sean May fixed edited by Joseph
+// Burns
 bool can_rotate(Tetrimino *current, enum Rotation direction) {
   int (*next_rotation)[SHAPE_LENGTH];
   switch (direction) {
@@ -225,7 +225,7 @@ void rotate(Tetrimino *current, enum Rotation direction) {
   }
 }
 
-//clears completed lines by joesph burns
+// clears completed lines by joesph burns
 int clear_lines() {
   int lines = 0; // total # of lines, 0 to 4
   for (int row = 0; row < GAME_LOGIC_HEIGHT; row++) {
@@ -262,8 +262,6 @@ int clear_lines() {
   return lines; // return how many lines cleared
 }
 
-
-
 /* Copies the frame with the current piece in place no long able to move
  * and says it to the state array by Sean May */
 void copy_frame_to_state() {
@@ -274,7 +272,7 @@ void copy_frame_to_state() {
   }
 }
 
-//pauses game by Joseph Burns
+// pauses game by Joseph Burns
 void pause_game() {
   draw_pause();
   while (getch() != 'p') {
@@ -283,7 +281,7 @@ void pause_game() {
   unpause_animation();
   return;
 }
-//check if player has won by Joseph Burns
+// check if player has won by Joseph Burns
 int check_win_lose() {
   if (score >= 20) {
     return 1;
@@ -295,7 +293,6 @@ int check_win_lose() {
   }
   return 0;
 }
-
 
 /*gets the current time in milliseconds to check
  if enough time has passed to lower current piece by sean may*/
@@ -348,15 +345,18 @@ void input_switch(Tetrimino *currentShape) {
   case 'p':
     pause_game();
     break;
+
+  case 'l':
+    toggle_debug();
   }
 }
 
-//Main logic loop by Sean May and Joseph Burns
+// Main logic loop by Sean May and Joseph Burns
 void game_logic_loop() {
   int active = 1;
   while (active) {
-    bool delay = false; // 1 more opportunity to move piece before it lands, to
-                        // make things like t-spins possible
+    bool delay = false; // 1 more opportunity to move piece before it lands,
+                        // to make things like t-spins possible
     Tetrimino currentShape = next_piece();
     draw_next_preview();
     while (can_move_down(&currentShape) || !delay) {
